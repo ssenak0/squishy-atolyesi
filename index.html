@@ -48,6 +48,28 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
 .sw{width:46px;height:46px}
 @media(max-width:600px){.baslik{font-size:21px}.baslik small{font-size:8px;letter-spacing:2px}.ik{padding:8px 10px;font-size:12px;white-space:nowrap}.moddugme{gap:4px}.ipucu{top:calc(env(safe-area-inset-top) + 78px)}}
 .ik{white-space:nowrap}
+.vit{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;background:radial-gradient(circle at 20% 30%,#fff 0 2px,transparent 3px) 0 0/46px 46px,linear-gradient(180deg,#fbe4ec,#f4d6e4 55%,#ead3ea);touch-action:pan-y}
+.vit.ac{display:flex}
+.tente{height:46px;flex:none;position:relative;background:repeating-linear-gradient(90deg,#f19ab6 0 32px,#fff7f9 32px 64px);box-shadow:0 6px 14px rgba(132,81,106,.25);z-index:2}
+.tente::after{content:'';position:absolute;left:0;right:0;top:100%;height:18px;background:radial-gradient(circle at 16px 0,#f19ab6 16px,transparent 17px) 0 0/64px 18px repeat-x,radial-gradient(circle at 48px 0,#fff7f9 16px,transparent 17px) 0 0/64px 18px repeat-x;filter:drop-shadow(0 4px 4px rgba(132,81,106,.2))}
+.tabela{text-align:center;margin-top:26px;flex:none}
+.tabela b{font:italic 700 34px/1 'Cormorant Garamond','Bodoni Moda',Georgia,serif;color:var(--plum);display:block}
+.tabela small{display:block;font:600 11px/1 inherit;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:7px}
+.vkap{flex:1;min-height:0;overflow:auto;padding:14px 12px 96px;touch-action:pan-y}
+.cam{max-width:640px;margin:0 auto;border:6px solid #fff;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.3));box-shadow:0 14px 34px rgba(132,81,106,.25),inset 0 0 40px rgba(255,255,255,.7);position:relative;padding:10px 8px 4px}
+.cam::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 44%,transparent 50%);pointer-events:none;z-index:3}
+.satir{position:relative;padding-bottom:16px;margin-bottom:8px}
+.urunler{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:end}
+.tahta{position:absolute;left:-2px;right:-2px;bottom:0;height:16px;border-radius:6px;background:linear-gradient(180deg,#e6b98c,#c18c5f);box-shadow:0 6px 10px rgba(110,70,50,.3)}
+.urun{border:0;background:none;padding:0 0 6px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;animation:salin 4s ease-in-out infinite}
+.urun:nth-child(2){animation-delay:-1.3s}.urun:nth-child(3){animation-delay:-2.6s}
+@keyframes salin{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.urun img{width:100%;max-width:190px;aspect-ratio:1;display:block;object-fit:contain;filter:drop-shadow(0 8px 6px rgba(110,60,90,.25));transition:transform .2s}
+.urun:active img{transform:scale(.9,.84) translateY(4px)}
+.urun span{margin-top:-14px;background:#fff;border-radius:10px;padding:5px 9px;font:italic 700 13px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--plum);box-shadow:0 3px 8px rgba(132,81,106,.2);white-space:nowrap;position:relative}
+.urun span::before{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.tezgah{position:absolute;left:0;right:0;bottom:0;padding:26px 14px calc(env(safe-area-inset-bottom) + 16px);text-align:center;background:linear-gradient(transparent,#f4d6e4 35%)}
+.tezgah .sb{background:var(--rose);color:#fff;font-size:16px;padding:15px 26px;box-shadow:0 8px 20px rgba(192,82,122,.45)}
 .bildir{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:18px;padding:10px 18px;font:600 13px/1 inherit;opacity:0;transition:opacity .25s;pointer-events:none}
 .bildir.ac{opacity:1}
 .giris{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(170deg,#fdf1f5,#f1dde8 60%,#e7dcf3);text-align:center;padding:30px;z-index:5;transition:opacity .4s}
@@ -60,7 +82,7 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
 <body>
 <canvas id="c"></canvas>
 <div class="ust">
-  <div class="baslik">squishy atölyesi<small>yap · süsle · sık</small></div>
+  <div class="baslik">squishy atölyesi<small id="bVit" style="cursor:pointer;padding:6px 10px 6px 0">◂ vitrine dön</small></div>
   <div class="moddugme"><button class="ik" id="bRnd">şaşırt</button><button class="ik" id="bEl">elle sık</button><button class="ik" id="bKaydet">rafa koy</button><button class="ik" id="bRaf">raf</button></div>
 </div>
 <div class="ipucu" id="ipucu"></div>
@@ -70,6 +92,12 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
   <div class="secenek" id="secenek"></div>
 </div>
 <div class="raf" id="raf"><h2>squishy rafın</h2><p>yaptıkların burada durur, bu cihazda saklanır</p><div class="izgara" id="izgara"></div><div style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center"><button class="sb ac" id="rafKapat">← yapmaya dön</button></div></div>
+<div class="vit" id="vit">
+  <div class="tente"></div>
+  <div class="tabela"><b>squishy atölyesi</b><small>vitrin · birini seç, sık</small></div>
+  <div class="vkap" id="vkap"><div class="cam" id="cam"></div></div>
+  <div class="tezgah"><button class="sb" id="kendin">kendi squishy’ni yap ✦</button></div>
+</div>
 <div class="bildir" id="bildir"></div>
 <div class="giris" id="giris">
   <h1>squishy<br>atölyesi</h1>
@@ -186,7 +214,7 @@ function boya() {
     renkAttr.array[i * 3 + 2] = tmpC.b * (1 - m) + boyaRenk[i * 3 + 2] * m;
   }
   renkAttr.needsUpdate = true;
-  materyal.transparent = durum.jole; materyal.opacity = durum.jole ? 0.78 : 1;
+  materyal.transparent = durum.jole; materyal.opacity = durum.jole ? 0.9 : 1;
   materyal.roughness = durum.jole ? 0.18 : 0.42; materyal.clearcoat = durum.jole ? 0.9 : 0.35;
   materyal.needsUpdate = true;
 }
@@ -201,8 +229,7 @@ function icYap() {
     const vi = Math.floor(Math.random() * (rest.length / 3)), k = 0.25 + Math.random() * 0.62;
     const s = durum.ic === 'boncuk' ? 0.05 + Math.random() * 0.05 : 0.02 + Math.random() * 0.02;
     const m = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({color: durum.ic === 'boncuk' ? renk[i % 6] : (i % 3 ? '#fff6d8' : '#ffd1ea'), roughness: 0.3, metalness: durum.ic === 'boncuk' ? 0 : 0.7, emissive: durum.ic === 'boncuk' ? '#000' : '#554020', emissiveIntensity: 0.3}));
-    m.position.set(rest[vi * 3] * k, rest[vi * 3 + 1] * k, rest[vi * 3 + 2] * k);
-    m.scale.setScalar(s); m.userData.p0 = m.position.clone(); m.userData.f = Math.random() * 6;
+    m.userData.vi = vi; m.userData.k = k * 0.85; m.scale.setScalar(s); m.userData.f = Math.random() * 6;
     icGrup.add(m);
   }
   dondur.add(icGrup);
@@ -301,13 +328,23 @@ function konumla(s) {
 
 let ses;
 function sesAc() { if (!ses) { try { ses = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ses && ses.state === 'suspended') ses.resume(); }
-function squishSesi(g = 1) {
+function gurultu(len) { const buf = ses.createBuffer(1, Math.max(8, ses.sampleRate * len | 0), ses.sampleRate), d = buf.getChannelData(0); let y = 0; for (let i = 0; i < d.length; i++) { y = y * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = y; } return buf; }
+function squishSesi(g = 1) { // yumuşak "pof" + köpük hışırtısı
   if (!ses) return;
-  const t = ses.currentTime, len = 0.22, buf = ses.createBuffer(1, ses.sampleRate * len, ses.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-  const s = ses.createBufferSource(); s.buffer = buf;
-  const f = ses.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(900 * g, t); f.frequency.exponentialRampToValueAtTime(140, t + len);
-  const v = ses.createGain(); v.gain.setValueAtTime(0.28, t); v.gain.exponentialRampToValueAtTime(0.001, t + len);
+  const t = ses.currentTime, len = 0.26;
+  const s = ses.createBufferSource(); s.buffer = gurultu(len);
+  const f = ses.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(1100 * g, t); f.frequency.exponentialRampToValueAtTime(130, t + len);
+  const v = ses.createGain(); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.4, t + 0.02); v.gain.exponentialRampToValueAtTime(0.001, t + len);
+  s.connect(f); f.connect(v); v.connect(ses.destination); s.start(t);
+  const o = ses.createOscillator(), og = ses.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190 * g, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.2);
+  og.gain.setValueAtTime(0.22, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(og); og.connect(ses.destination); o.start(t); o.stop(t + 0.25);
+}
+function tanecik(hiz, basiyor) { // sıkarken köpük/sünger çıtırtısı
+  if (!ses) return;
+  const t = ses.currentTime, len = 0.035 + Math.random() * 0.04;
+  const s = ses.createBufferSource(); s.buffer = gurultu(len); s.playbackRate.value = 0.7 + Math.random() * 0.8;
+  const f = ses.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5; const m = basiyor ? 1 : 0.6; f.frequency.value = (350 + Math.random() * 1100) * m;
+  const v = ses.createGain(); const a = Math.min(0.32, hiz * 3.2); v.gain.setValueAtTime(a, t); v.gain.exponentialRampToValueAtTime(0.001, t + len);
   s.connect(f); f.connect(v); v.connect(ses.destination); s.start(t);
 }
 const adimAd = () => ADIMLAR[durum.adim][0];
@@ -339,21 +376,26 @@ canvas.addEventListener('pointerup', birak); canvas.addEventListener('pointercan
 
 // ---------- döngü ----------
 const v3 = new THREE.Vector3(), dirN = new THREE.Vector3(), tan = new THREE.Vector3();
-let zaman = 0, sallan = 0;
+function boncukKonum() { const p = geo.attributes.position;
+  if (icGrup) icGrup.children.forEach((m) => { const f = m.userData.f, i = m.userData.vi, k = m.userData.k * (1 - Math.min(0.25, Math.abs(derinlik) * 0.3)); m.position.set(p.getX(i) * k + Math.sin(zaman * 1.3 + f) * 0.008, p.getY(i) * k + Math.cos(zaman * 1.1 + f) * 0.008, p.getZ(i) * k); });
+}
+let zaman = 0, sallan = 0, vel = 0, sonGren = 0;
 function kare(t) {
   requestAnimationFrame(kare);
   zaman = t / 1000;
   if (elDeger === null && basili === 'sik') { tut += 1; hedef = Math.min(0.95, 0.5 + tut * 0.012); }
   elGuncelle();
-  if (elDeger !== null) { hedef = elDeger * 0.95; derinlik += (hedef - derinlik) * (hedef > derinlik ? 0.3 : 0.06); }
-  else if (basili) derinlik += (hedef - derinlik) * 0.28; else { derinlik += (hedef - derinlik) * 0.045; if (Math.abs(derinlik) < 0.002) derinlik = 0; }
+  { const tgt = elDeger !== null ? elDeger * 0.95 : hedef, bas = tgt > derinlik;
+    vel = (vel + (tgt - derinlik) * (bas ? 0.2 : 0.045)) * (bas ? 0.5 : 0.87); derinlik = Math.max(-0.12, Math.min(1, derinlik + vel));
+    if (tgt === 0 && Math.abs(derinlik) < 0.002 && Math.abs(vel) < 0.001) { derinlik = 0; vel = 0; }
+    const hz = Math.abs(vel); if (hz > 0.01 && zaman - sonGren > 0.05) { sonGren = zaman; tanecik(hz, vel > 0); } }
   sallan *= 0.94;
-  if (!basili && derinlik > 0.02) sallan = Math.max(sallan, derinlik * 0.3);
+  if (!basili && Math.abs(derinlik) > 0.02) sallan = Math.max(sallan, derinlik * 0.3);
   const p = geo.attributes.position, n = p.count;
   const hx = rest[vurIdx * 3], hy = rest[vurIdx * 3 + 1], hz = rest[vurIdx * 3 + 2];
   dirN.set(restN[vurIdx * 3], restN[vurIdx * 3 + 1], restN[vurIdx * 3 + 2]);
-  if (derinlik > 0.001 || sallan > 0.001) {
-    const sg = 0.62, c2 = 1 / (2 * sg * sg);
+  if (Math.abs(derinlik) > 0.001 || sallan > 0.001) {
+    const sg = 0.78, c2 = 1 / (2 * sg * sg);
     for (let i = 0; i < n; i++) {
       const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
       const dx = x - hx, dy = y - hy, dz = z - hz, d2 = dx * dx + dy * dy + dz * dz;
@@ -375,10 +417,10 @@ function kare(t) {
     for (let i = 0; i < n * 3; i++) p.array[i] = rest[i];
     p.needsUpdate = true; geo.computeVertexNormals(); mesh.userData.duz = true;
   }
-  if (derinlik > 0.001 || sallan > 0.001) mesh.userData.duz = false;
-  const nefes = Math.sin(zaman * 1.8) * 0.012 * (1 - Math.min(1, derinlik * 3)); const yas = 1 - derinlik * 0.07 + nefes; dondur.scale.set(1 + derinlik * 0.05, yas, 1 + derinlik * 0.05);
+  if (Math.abs(derinlik) > 0.001 || sallan > 0.001) mesh.userData.duz = false;
+  const nefes = Math.sin(zaman * 1.8) * 0.012 * (1 - Math.min(1, derinlik * 3)); const yas = 1 - derinlik * 0.11 + nefes; dondur.scale.set(1 + derinlik * 0.09, yas, 1 + derinlik * 0.09); dondur.position.y = ymin * (1 - yas);
   for (const s of sus) { konumla(s); if (s.pop < 1) { s.pop = Math.min(1, s.pop + 0.12); const e = 1 + 0.3 * Math.sin(s.pop * Math.PI); s.m.scale.setScalar(Math.max(0.01, s.pop * e * s.b)); } }
-  if (icGrup) icGrup.children.forEach((m) => { const f = m.userData.f; m.position.set(m.userData.p0.x + Math.sin(zaman * 1.3 + f) * 0.012, m.userData.p0.y + Math.cos(zaman * 1.1 + f) * 0.012, m.userData.p0.z); });
+  boncukKonum();
   if (!basili && !donuyor) dondur.rotation.y += 0.0035;
   golge.scale.set(1 + derinlik * 0.08, 1, 1 + derinlik * 0.08);
   renderer.render(scene, camera);
@@ -501,7 +543,48 @@ $('bKaydet').onclick = () => {
 };
 $('bRaf').onclick = () => { rafCiz(); $('raf').classList.add('ac'); };
 $('rafKapat').onclick = () => $('raf').classList.remove('ac');
-$('basla').onclick = () => { sesAc(); const g = $('giris'); g.style.opacity = 0; setTimeout(() => g.remove(), 420); };
+// ---------- vitrin ----------
+const HAZIR = [
+  {ad: 'bulut ekmeği', sekil: 'bulut', renk: '#fbefe0', sos: [], sus: [['krema', 1], ['inci', 2]], t: 11},
+  {ad: 'çilekli pankek', sekil: 'pan', renk: '#fbe39a', sos: [['#e84a6f', 2]], sus: [['cilek', 2], ['krema', 1]], t: 22},
+  {ad: 'nane jöle', sekil: 'bar', renk: '#b9e3c9', jole: true, ic: 'boncuk', sos: [], sus: [['inci', 2]], t: 33},
+  {ad: 'pembe makaron', sekil: 'bun', renk: '#f6b8cb', sos: [], sus: [['makaron', 1], ['inci', 3]], t: 44},
+  {ad: 'çikolatalı bun', sekil: 'bun', renk: '#f9c9a8', sos: [['#5a3326', 3]], sus: [['kiraz', 2], ['serpme', 3]], t: 55},
+  {ad: 'yıldız tozu', sekil: 'bulut', renk: '#cdbaf0', jole: true, ic: 'pirilti', sos: [], sus: [['yildiz', 3]], t: 66},
+  {ad: 'bal pankek', sekil: 'pan', renk: '#fbe39a', sos: [['#f2b43d', 3]], sus: [['krema', 1], ['cilek', 1]], t: 77},
+  {ad: 'kalpli çubuk', sekil: 'bar', renk: '#f6b8cb', sos: [], sus: [['kalp', 3], ['serpme', 2]], t: 88},
+  {ad: 'mavi bulut', sekil: 'bulut', renk: '#b8d8f2', jole: true, ic: 'boncuk', sos: [], sus: [['inci', 4]], t: 99},
+];
+function tohum(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function uygula(c) {
+  const eski = Math.random; Math.random = tohum(c.t);
+  durum.renk = c.renk; durum.jole = !!c.jole; durum.ic = c.ic || 'yok';
+  yeniSquishy(c.sekil);
+  const n = rest.length / 3, ust = () => { for (let k = 0; k < 400; k++) { const v = Math.floor(Math.random() * n); if (restN[v * 3 + 1] > 0.6) return v; } return 0; };
+  for (const [col, adet] of c.sos) for (let i = 0; i < adet; i++) boyaFirca(ust(), 0.4, col);
+  for (const [tip, adet] of c.sus) { durum.sus = tip; for (let i = 0; i < adet; i++) { susKoy(ust()); const o = sus[sus.length - 1]; o.pop = 1; o.m.scale.setScalar(o.b); } }
+  durum.sus = 'cilek'; Math.random = eski; dondur.rotation.y = 0;
+}
+async function foto(c) {
+  uygula(c);
+  renderer.setSize(360, 360, false); camera.aspect = 1; camera.position.set(0, 2.2, 6.9); camera.lookAt(0, -0.35, 0); camera.updateProjectionMatrix();
+  dondur.scale.set(1, 1, 1); dondur.position.y = 0; dondur.rotation.y = 0.5; boncukKonum(); sus.forEach(konumla);
+  renderer.render(scene, camera);
+  const u = canvas.toDataURL('image/png'); boyutla(); return u;
+}
+let vitHazir = false;
+async function vitrinHazirla() {
+  if (vitHazir) return;
+  const resimler = []; for (const c of HAZIR) { resimler.push(await foto(c)); await new Promise((r) => setTimeout(r, 10)); }
+  $('cam').innerHTML = [0, 1, 2].map((r) => `<div class="satir"><div class="urunler">${HAZIR.slice(r * 3, r * 3 + 3).map((c, i) => `<button class="urun" data-i="${r * 3 + i}"><img src="${resimler[r * 3 + i]}" alt="${c.ad}"><span>${c.ad}</span></button>`).join('')}</div><div class="tahta"></div></div>`).join('');
+  $('cam').querySelectorAll('.urun').forEach((b) => b.onclick = () => sec_hazir(+b.dataset.i));
+  vitHazir = true;
+}
+function vitrinAc() { elKapat(); yeniSquishy('bun'); $('vit').classList.add('ac'); $('vkap').scrollTop = 0; }
+function sec_hazir(i) { sesAc(); squishSesi(1.3); uygula(HAZIR[i]); dondur.rotation.y = 0; durum.adim = 5; ui(); $('vit').classList.remove('ac'); bildir(HAZIR[i].ad + ' · sıkabilirsin'); }
+$('bVit').onclick = vitrinAc;
+$('kendin').onclick = () => { sesAc(); durum.renk = '#f6b8cb'; durum.jole = false; durum.ic = 'yok'; yeniSquishy('bun'); durum.adim = 0; ui(); $('vit').classList.remove('ac'); };
+$('basla').onclick = async () => { sesAc(); const b = $('basla'); b.disabled = true; b.textContent = 'vitrin hazırlanıyor...'; try { await vitrinHazirla(); } catch (e) { console.error(e); } vitrinAc(); const g = $('giris'); g.style.opacity = 0; setTimeout(() => g.remove(), 420); };
 window.__squishy = {durum, sec, get sus() { return sus.length; }};
 </script>
 </body>

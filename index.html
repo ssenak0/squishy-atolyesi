@@ -329,23 +329,33 @@ function konumla(s) {
 let ses;
 function sesAc() { if (!ses) { try { ses = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ses && ses.state === 'suspended') ses.resume(); }
 function gurultu(len) { const buf = ses.createBuffer(1, Math.max(8, ses.sampleRate * len | 0), ses.sampleRate), d = buf.getChannelData(0); let y = 0; for (let i = 0; i < d.length; i++) { y = y * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = y; } return buf; }
-function squishSesi(g = 1) { // yumuşak "pof" + köpük hışırtısı
-  if (!ses) return;
-  const t = ses.currentTime, len = 0.26;
-  const s = ses.createBufferSource(); s.buffer = gurultu(len);
-  const f = ses.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(1100 * g, t); f.frequency.exponentialRampToValueAtTime(130, t + len);
-  const v = ses.createGain(); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.4, t + 0.02); v.gain.exponentialRampToValueAtTime(0.001, t + len);
-  s.connect(f); f.connect(v); v.connect(ses.destination); s.start(t);
-  const o = ses.createOscillator(), og = ses.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190 * g, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.2);
-  og.gain.setValueAtTime(0.22, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(og); og.connect(ses.destination); o.start(t); o.stop(t + 0.25);
+function kabarcik(t, f0, sure, yon, amp) { // minik ıslak "blip"
+  const o = ses.createOscillator(), v = ses.createGain(), f = ses.createBiquadFilter();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * yon, t + sure);
+  f.type = 'lowpass'; f.frequency.value = 1800;
+  v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(amp, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  o.connect(f); f.connect(v); v.connect(ses.destination); o.start(t); o.stop(t + sure + 0.02);
 }
-function tanecik(hiz, basiyor) { // sıkarken köpük/sünger çıtırtısı
-  if (!ses) return;
-  const t = ses.currentTime, len = 0.035 + Math.random() * 0.04;
-  const s = ses.createBufferSource(); s.buffer = gurultu(len); s.playbackRate.value = 0.7 + Math.random() * 0.8;
-  const f = ses.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5; const m = basiyor ? 1 : 0.6; f.frequency.value = (350 + Math.random() * 1100) * m;
-  const v = ses.createGain(); const a = Math.min(0.32, hiz * 3.2); v.gain.setValueAtTime(a, t); v.gain.exponentialRampToValueAtTime(0.001, t + len);
-  s.connect(f); f.connect(v); v.connect(ses.destination); s.start(t);
+function vicik(t, merkez, sure, amp, supur) { // yumuşak ıslak hışırtı, tok vuruş yok
+  const s = ses.createBufferSource(); s.buffer = gurultu(sure + 0.05);
+  const f = ses.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3.2;
+  f.frequency.setValueAtTime(merkez, t); f.frequency.exponentialRampToValueAtTime(merkez * supur, t + sure);
+  const hp = ses.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280;
+  const v = ses.createGain(); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(amp, t + sure * 0.35); v.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  s.connect(f); f.connect(hp); hp.connect(v); v.connect(ses.destination); s.start(t);
+}
+function squishSesi(g = 1) {
+  if (!ses) return; const t = ses.currentTime;
+  if (g > 1.2) { kabarcik(t, 520 + Math.random() * 200, 0.07, 1.8, 0.13); return; } // süs yerleşti: minik plip
+  if (g < 0.9) { // bırakınca: yavaş ıslak çekilme
+    vicik(t, 700, 0.32, 0.2, 2.2); kabarcik(t + 0.05, 380, 0.12, 1.7, 0.1); kabarcik(t + 0.17, 460, 0.1, 1.9, 0.08); return;
+  }
+  vicik(t, 1500, 0.28, 0.22, 0.45); kabarcik(t + 0.02, 700, 0.09, 0.6, 0.1); kabarcik(t + 0.11, 560, 0.08, 0.7, 0.07);
+}
+function tanecik(hiz, basiyor) { // sıkarken vıcık vıcık kabarcıklar
+  if (!ses) return; const t = ses.currentTime, a = Math.min(0.11, 0.02 + hiz * 1.1);
+  if (Math.random() < 0.55) kabarcik(t, (basiyor ? 520 : 340) + Math.random() * 520, 0.05 + Math.random() * 0.07, basiyor ? 0.55 + Math.random() * 0.3 : 1.5 + Math.random() * 0.8, a);
+  vicik(t, 900 + Math.random() * 900, 0.07 + Math.random() * 0.05, Math.min(0.08, hiz * 0.9), basiyor ? 0.7 : 1.4);
 }
 const adimAd = () => ADIMLAR[durum.adim][0];
 function baskiAdimi() { const a = adimAd(); return a !== 'sos' && a !== 'süs'; }
@@ -388,7 +398,7 @@ function kare(t) {
   { const tgt = elDeger !== null ? elDeger * 0.95 : hedef, bas = tgt > derinlik;
     vel = (vel + (tgt - derinlik) * (bas ? 0.2 : 0.045)) * (bas ? 0.5 : 0.87); derinlik = Math.max(-0.12, Math.min(1, derinlik + vel));
     if (tgt === 0 && Math.abs(derinlik) < 0.002 && Math.abs(vel) < 0.001) { derinlik = 0; vel = 0; }
-    const hz = Math.abs(vel); if (hz > 0.01 && zaman - sonGren > 0.05) { sonGren = zaman; tanecik(hz, vel > 0); } }
+    const hz = Math.abs(vel); if (hz > 0.01 && zaman - sonGren > 0.04) { sonGren = zaman; tanecik(hz, vel > 0); } }
   sallan *= 0.94;
   if (!basili && Math.abs(derinlik) > 0.02) sallan = Math.max(sallan, derinlik * 0.3);
   const p = geo.attributes.position, n = p.count;

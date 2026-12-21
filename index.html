@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .sw.ac{outline:3px solid var(--rose)}
 .sb{border:0;border-radius:16px;padding:11px 15px;font:600 14px/1 inherit;background:#fff;color:var(--plum);box-shadow:0 3px 10px rgba(132,81,106,.18)}
 .sb.ac{background:var(--plum);color:#fff}
-.raf{position:fixed;inset:0;background:rgba(253,241,245,.96);padding:calc(env(safe-area-inset-top) + 70px) 16px 90px;overflow:auto;display:none;touch-action:pan-y}
+.raf{position:fixed;inset:0;z-index:7;background:linear-gradient(170deg,#fdf1f5,#f1dde8 60%,#e7dcf3);padding:calc(env(safe-area-inset-top) + 40px) 16px 90px;overflow:auto;display:none;touch-action:pan-y}
 .raf.ac{display:block}
 .raf h2{font:italic 700 34px/1 'Cormorant Garamond',Georgia,serif;margin:0 0 4px;color:var(--plum);text-align:center}
 .raf p{text-align:center;margin:0 0 16px;font-size:13px;color:var(--gold)}
@@ -70,7 +70,7 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
 .urun span::before{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg)}
 .tezgah{position:absolute;left:0;right:0;bottom:0;padding:26px 14px calc(env(safe-area-inset-bottom) + 16px);text-align:center;background:linear-gradient(transparent,#f4d6e4 35%)}
 .tezgah .sb{background:var(--rose);color:#fff;font-size:16px;padding:15px 26px;box-shadow:0 8px 20px rgba(192,82,122,.45)}
-.bildir{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:18px;padding:10px 18px;font:600 13px/1 inherit;opacity:0;transition:opacity .25s;pointer-events:none}
+.bildir{z-index:9;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:18px;padding:10px 18px;font:600 13px/1 inherit;opacity:0;transition:opacity .25s;pointer-events:none}
 .bildir.ac{opacity:1}
 .giris{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(170deg,#fdf1f5,#f1dde8 60%,#e7dcf3);text-align:center;padding:30px;z-index:5;transition:opacity .4s}
 .giris h1{font:italic 700 54px/1 'Cormorant Garamond','Bodoni Moda',Georgia,serif;color:var(--plum);margin:0}
@@ -136,6 +136,7 @@ addEventListener('resize', boyutla); boyutla();
 const RENKLER = [['şeftali', '#f9c9a8'], ['pembe', '#f6b8cb'], ['sarı', '#fbe39a'], ['nane', '#b9e3c9'], ['mavi', '#b8d8f2'], ['lila', '#cdbaf0'], ['krem', '#fbefe0'], ['çilek', '#ee7f93']];
 const SOSLAR = [['çikolata', '#5a3326'], ['çilek', '#e84a6f'], ['bal', '#f2b43d'], ['krema', '#fffaf0'], ['nane', '#6fcf97']];
 const SEKILLER = [['yuvarlak', 'bun'], ['çubuk', 'bar'], ['pankek', 'pan'], ['bulut', 'bulut']];
+const SESLER = [['sünger', 'sunger'], ['vıcık jöle', 'jole'], ['mochi', 'mochi'], ['balon', 'balon'], ['kauçuk', 'kaucuk'], ['sessiz', 'sessiz']];
 const SUSLER = [['krema', 'krema'], ['makaron', 'makaron'], ['çilek', 'cilek'], ['kiraz', 'kiraz'], ['yıldız', 'yildiz'], ['kalp', 'kalp'], ['inci', 'inci'], ['serpme', 'serpme']];
 const ADIMLAR = [
   ['şekil', 'şekil seç', 'istediğin formu seç, istersen sıkarak dene'],
@@ -144,8 +145,9 @@ const ADIMLAR = [
   ['sos', 'sos damlat', 'parmağını sürükleyerek sosu üstüne damlat'],
   ['süs', 'süsle', 'bir süs seç, squishy’ye dokunarak yerleştir'],
   ['sık', 'sık ve oyna', 'basılı tut, bırak ve yavaşça kabarmasını izle'],
+  ['ses', 'sıkma sesini seç', 'birini seç, squishy’ye basarak dene'],
 ];
-const durum = {adim: 0, sekil: 'bun', renk: '#f6b8cb', jole: false, ic: 'yok', sos: '#e84a6f', sus: 'cilek'};
+const durum = {adim: 0, sekil: 'bun', renk: '#f6b8cb', jole: false, ic: 'yok', sos: '#e84a6f', sus: 'cilek', ses: 'sunger'};
 
 // ---------- geometri ----------
 function yuvarlakKutu(w, h, d, r, sw, sh, sd) {
@@ -394,19 +396,51 @@ function gicirti(t, f, sure, amp) { // kauçuk/sünger sürtünme gıcırtısı
   v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(amp, t + sure * 0.3); v.gain.exponentialRampToValueAtTime(0.0001, t + sure);
   o.connect(b); b.connect(v); v.connect(ses.destination); o.start(t); l.start(t); o.stop(t + sure + 0.02); l.stop(t + sure + 0.02);
 }
-function squishSesi(g = 1) {
-  if (!ses) return; const t = ses.currentTime;
+function sungerBas(g) {
+  const t = ses.currentTime;
   if (g > 1.2) { tik(t, 2400, 0.12); tik(t + 0.02, 1500, 0.09); return; } // süs yerleşti
   if (g < 0.9) { // bırakınca: havayı geri çeker
     hava(t, 500, 1500, 0.55, 0.1); for (let i = 0; i < 9; i++) tik(t + 0.05 + i * (0.04 + Math.random() * 0.06), 1800 + Math.random() * 3200, 0.05 + Math.random() * 0.05); return;
   }
   hava(t, 2200, 800, 0.32, 0.16); for (let i = 0; i < 16; i++) tik(t + Math.random() * 0.3, 1800 + Math.random() * 3800, 0.06 + Math.random() * 0.1);
 }
-function tanecik(hiz, basiyor) { // sıkarken sünger çıtırtısı ve kauçuk gıcırtısı
-  if (!ses) return; const t = ses.currentTime, n = 2 + Math.floor(Math.min(5, hiz * 60));
+function sungerTan(hiz, basiyor) {
+  const t = ses.currentTime, n = 2 + Math.floor(Math.min(5, hiz * 60));
   for (let i = 0; i < n; i++) tik(t + Math.random() * 0.04, (basiyor ? 2200 : 1500) + Math.random() * 3000, Math.min(0.16, 0.04 + hiz * 1.6));
   if (basiyor && Math.random() < 0.07) gicirti(t, 520 + Math.random() * 380, 0.09, 0.035);
   if (Math.random() < 0.25) hava(t, 1800, 1000, 0.07, Math.min(0.06, hiz * 0.7));
+}
+function kabarcik(t, f0, sure, yon, amp) {
+  const o = ses.createOscillator(), v = ses.createGain(), f = ses.createBiquadFilter();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * yon, t + sure);
+  f.type = 'lowpass'; f.frequency.value = 1800;
+  v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(amp, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  o.connect(f); f.connect(v); v.connect(ses.destination); o.start(t); o.stop(t + sure + 0.02);
+}
+function vicik(t, merkez, sure, amp, supur) {
+  const s = ses.createBufferSource(); s.buffer = gurultu(sure + 0.05);
+  const f = ses.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3.2; f.frequency.setValueAtTime(merkez, t); f.frequency.exponentialRampToValueAtTime(merkez * supur, t + sure);
+  const hp = ses.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280;
+  const v = ses.createGain(); v.gain.setValueAtTime(0.0001, t); v.gain.linearRampToValueAtTime(amp, t + sure * 0.35); v.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  s.connect(f); f.connect(hp); hp.connect(v); v.connect(ses.destination); s.start(t);
+}
+function squishSesi(g = 1) {
+  if (!ses || durum.ses === 'sessiz') return; const t = ses.currentTime, p = durum.ses;
+  if (g > 1.2) { tik(t, 2400, 0.12); tik(t + 0.02, 1500, 0.09); return; }
+  const rel = g < 0.9;
+  if (p === 'sunger') return sungerBas(g);
+  if (p === 'jole') { if (rel) { vicik(t, 700, 0.32, 0.2, 2.2); kabarcik(t + 0.05, 380, 0.12, 1.7, 0.1); kabarcik(t + 0.17, 460, 0.1, 1.9, 0.08); } else { vicik(t, 1500, 0.28, 0.22, 0.45); kabarcik(t + 0.02, 700, 0.09, 0.6, 0.1); kabarcik(t + 0.11, 560, 0.08, 0.7, 0.07); } return; }
+  if (p === 'mochi') { if (rel) hava(t, 300, 800, 0.6, 0.09); else { hava(t, 900, 380, 0.45, 0.12); tik(t + 0.1, 900, 0.05); } return; }
+  if (p === 'balon') { const n = rel ? 1 : 4; for (let i = 0; i < n; i++) { const tt = t + i * 0.045; kabarcik(tt, 1000 + Math.random() * 700, 0.035, 0.4, 0.2); tik(tt, 1800, 0.14); } return; }
+  if (p === 'kaucuk') { if (rel) gicirti(t, 760, 0.3, 0.07); else { gicirti(t, 520, 0.28, 0.09); hava(t, 1500, 700, 0.25, 0.05); } return; }
+}
+function tanecik(hiz, basiyor) {
+  if (!ses || durum.ses === 'sessiz') return; const t = ses.currentTime, p = durum.ses, a = Math.min(0.11, 0.02 + hiz * 1.1);
+  if (p === 'sunger') return sungerTan(hiz, basiyor);
+  if (p === 'jole') { if (Math.random() < 0.55) kabarcik(t, (basiyor ? 520 : 340) + Math.random() * 520, 0.05 + Math.random() * 0.07, basiyor ? 0.55 + Math.random() * 0.3 : 1.5 + Math.random() * 0.8, a); vicik(t, 900 + Math.random() * 900, 0.07 + Math.random() * 0.05, Math.min(0.08, hiz * 0.9), basiyor ? 0.7 : 1.4); return; }
+  if (p === 'mochi') { hava(t, 500 + Math.random() * 500, 400, 0.09, Math.min(0.06, hiz * 0.8)); if (Math.random() < 0.2) tik(t, 700 + Math.random() * 600, 0.04); return; }
+  if (p === 'balon') { if (Math.random() < 0.45) { kabarcik(t, 900 + Math.random() * 900, 0.03, 0.4, 0.14); tik(t, 1800 + Math.random() * 1500, 0.1); } return; }
+  if (p === 'kaucuk') { if (Math.random() < 0.4) gicirti(t, 500 + Math.random() * 600, 0.08 + Math.random() * 0.06, Math.min(0.06, 0.02 + hiz)); return; }
 }
 const adimAd = () => ADIMLAR[durum.adim][0];
 function baskiAdimi() { const a = adimAd(); return a !== 'sos' && a !== 'süs'; }
@@ -559,6 +593,7 @@ function secenekler() {
   if (a === 'iç') h = ['yok', 'boncuk', 'pırıltı'].map((k) => sb(k, durum.ic === (k === 'pırıltı' ? 'pirilti' : k), k)).join('');
   if (a === 'sos') h = SOSLAR.map(([ad, c]) => sw(c, durum.sos === c, c)).join('') + sb('sosu sil', false, 'sil');
   if (a === 'süs') h = SUSLER.map(([ad, k]) => sb(ad, durum.sus === k, k)).join('') + sb('geri al', false, 'geri');
+  if (a === 'ses') h = SESLER.map(([ad, k]) => sb(ad, durum.ses === k, k)).join('');
   if (a === 'sık') h = sb('yeni squishy', false, 'yeni') + sb('indir', false, 'indir');
   el.innerHTML = h;
   el.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => sec(a, b.dataset.k));
@@ -570,6 +605,7 @@ function sec(a, k) {
   if (a === 'iç') { if (k === 'yok') durum.ic = 'yok'; else { durum.ic = k === 'pırıltı' ? 'pirilti' : k; if (!durum.jole) { durum.jole = true; boya(); } } icYap(); }
   if (a === 'sos') { if (k === 'sil') { sosSil(); } else durum.sos = k; }
   if (a === 'süs') { if (k === 'geri') { const s = sus.pop(); if (s) dondur.remove(s.m); } else durum.sus = k; }
+  if (a === 'ses') { durum.ses = k; squishSesi(1); setTimeout(() => { for (let i = 0; i < 4; i++) setTimeout(() => tanecik(0.04, true), i * 70); }, 150); setTimeout(() => squishSesi(0.7), 650); }
   if (a === 'sık') { if (k === 'yeni') { yeniSquishy(mesh.userData.sekil); } if (k === 'indir') indir(); }
   secenekler();
 }
@@ -580,11 +616,10 @@ function bildir(t) { const b = $('bildir'); b.textContent = t; b.classList.add('
 function fotograf() {
   const w = 900, h = 1200, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, w * 0.3, h); g.addColorStop(0, '#fdf1f5'); g.addColorStop(.6, '#f1dde8'); g.addColorStop(1, '#e7dcf3'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  renderer.render(scene, camera);
-  const k = Math.min(w / canvas.width, (h * 0.78) / canvas.height), dw = canvas.width * k, dh = canvas.height * k;
-  x.drawImage(canvas, (w - dw) / 2, 150 + (h * 0.78 - dh) / 2, dw, dh);
-  x.textAlign = 'center'; x.fillStyle = '#84516a'; x.font = 'italic 700 64px Georgia, serif'; x.fillText('benim squishy’m', w / 2, 110);
-  x.fillStyle = '#b27e37'; x.font = '600 24px Arial, sans-serif'; x.fillText('SQUISHY ATÖLYESİ', w / 2, h - 40);
+  renderer.setSize(720, 720, false); camera.aspect = 1; camera.position.set(0, 2.2, 6.9); camera.lookAt(0, -0.35, 0); camera.updateProjectionMatrix();
+  renderer.render(scene, camera); x.drawImage(canvas, 40, 200, 820, 820); boyutla();
+  x.textAlign = 'center'; x.fillStyle = '#84516a'; x.font = 'italic 700 64px Georgia, serif'; x.fillText('benim squishy’m', w / 2, 120);
+  x.fillStyle = '#b27e37'; x.font = '600 24px Arial, sans-serif'; x.fillText('SQUISHY ATÖLYESİ', w / 2, h - 60);
   return c;
 }
 function indir() { const c = fotograf(); c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'squishy.png'; a.click(); bildir('indirildi'); }); }

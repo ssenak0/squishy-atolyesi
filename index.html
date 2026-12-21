@@ -37,6 +37,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .rafkart img{width:100%;display:block;border-radius:12px}
 .rafkart button{position:absolute;top:10px;right:10px;border:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--plum);font:700 14px/1 inherit}
 .bos{text-align:center;color:var(--plum);padding:60px 20px;font:italic 600 22px/1.2 'Cormorant Garamond',Georgia,serif}
+.kam{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 132px);width:104px;height:138px;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(132,81,106,.3);border:3px solid #fff;display:none;background:#e7dcf3}.kam.ac{display:block}.kam video,.kam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.kam span{position:absolute;left:0;right:0;bottom:0;background:rgba(132,81,106,.8);color:#fff;font:600 10px/1 inherit;text-align:center;padding:5px 2px;z-index:2}
 .bildir{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:18px;padding:10px 18px;font:600 13px/1 inherit;opacity:0;transition:opacity .25s;pointer-events:none}
 .bildir.ac{opacity:1}
 .giris{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(170deg,#fdf1f5,#f1dde8 60%,#e7dcf3);text-align:center;padding:30px;z-index:5;transition:opacity .4s}
@@ -50,9 +51,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="c"></canvas>
 <div class="ust">
   <div class="baslik">squishy atölyesi<small>yap · süsle · sık</small></div>
-  <div class="moddugme"><button class="ik" id="bKaydet">rafa koy</button><button class="ik" id="bRaf">raf</button></div>
+  <div class="moddugme"><button class="ik" id="bEl">elle sık</button><button class="ik" id="bKaydet">rafa koy</button><button class="ik" id="bRaf">raf</button></div>
 </div>
 <div class="ipucu" id="ipucu"></div>
+<div class="kam" id="kam"><video id="kv" playsinline muted></video><canvas id="kc"></canvas><span id="kd">elini göster</span></div>
 <div class="alt">
   <div class="adim" id="adim"></div>
   <div class="secenek" id="secenek"></div>
@@ -317,8 +319,10 @@ let zaman = 0, sallan = 0;
 function kare(t) {
   requestAnimationFrame(kare);
   zaman = t / 1000;
-  if (basili === 'sik') { tut += 1; hedef = Math.min(0.95, 0.5 + tut * 0.012); }
-  if (basili) derinlik += (hedef - derinlik) * 0.28; else { derinlik += (hedef - derinlik) * 0.045; if (Math.abs(derinlik) < 0.002) derinlik = 0; }
+  if (elDeger === null && basili === 'sik') { tut += 1; hedef = Math.min(0.95, 0.5 + tut * 0.012); }
+  elGuncelle();
+  if (elDeger !== null) { hedef = elDeger * 0.95; derinlik += (hedef - derinlik) * (hedef > derinlik ? 0.3 : 0.06); }
+  else if (basili) derinlik += (hedef - derinlik) * 0.28; else { derinlik += (hedef - derinlik) * 0.045; if (Math.abs(derinlik) < 0.002) derinlik = 0; }
   sallan *= 0.94;
   if (!basili && derinlik > 0.02) sallan = Math.max(sallan, derinlik * 0.3);
   const p = geo.attributes.position, n = p.count;
@@ -356,6 +360,53 @@ function kare(t) {
   renderer.render(scene, camera);
 }
 requestAnimationFrame(kare);
+
+// ---------- elle sıkma (kamera) ----------
+const KOK = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+let elAlgila = null, elAkis = null, elDeger = null, elSon = -1, elOnce = 0, elYukleniyor = false;
+const kv = $('kv'), kc = $('kc');
+async function elAc() {
+  if (elYukleniyor) return; elYukleniyor = true; sesAc();
+  $('kam').classList.add('ac'); $('kd').textContent = 'hazırlanıyor...';
+  try {
+    elAkis = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 640}}, audio: false});
+    kv.srcObject = elAkis; await kv.play();
+    if (!elAlgila) {
+      const v = await import(KOK + '/vision_bundle.mjs'), fs = await v.FilesetResolver.forVisionTasks(KOK + '/wasm');
+      const ayar = (d) => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d}, runningMode: 'VIDEO', numHands: 1});
+      try { elAlgila = await v.HandLandmarker.createFromOptions(fs, ayar('GPU')); } catch (e) { elAlgila = await v.HandLandmarker.createFromOptions(fs, ayar('CPU')); }
+    }
+    $('bEl').classList.add('ac'); $('bEl').textContent = 'elle sık ✓'; elDeger = 0; $('kd').textContent = 'elini göster';
+    bildir('elini kameraya aç, sonra yumruk yap');
+  } catch (e) { elKapat(); bildir('kamera açılamadı'); }
+  elYukleniyor = false;
+}
+function elKapat() {
+  if (elAkis) elAkis.getTracks().forEach((t) => t.stop()); elAkis = null; elDeger = null;
+  kv.srcObject = null; $('kam').classList.remove('ac'); $('bEl').classList.remove('ac'); $('bEl').textContent = 'elle sık';
+}
+$('bEl').onclick = () => (elAkis ? elKapat() : elAc());
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function elGuncelle() {
+  if (elDeger === null || !elAlgila || kv.readyState < 2 || kv.currentTime === elSon) return;
+  elSon = kv.currentTime;
+  const r = elAlgila.detectForVideo(kv, performance.now()), el = r.landmarks[0];
+  kc.width = kv.videoWidth; kc.height = kv.videoHeight; const x = kc.getContext('2d'); x.clearRect(0, 0, kc.width, kc.height);
+  if (!el) { elDeger = 0; $('kd').textContent = 'elini göster'; return; }
+  x.fillStyle = '#ff7fa6'; for (const q of el) { x.beginPath(); x.arc(q.x * kc.width, q.y * kc.height, 4, 0, 6.3); x.fill(); }
+  const palm = dist(el[0], el[9]) || 0.1;
+  const oran = [8, 12, 16, 20].reduce((t, i) => t + dist(el[0], el[i]), 0) / 4 / palm; // açık ~1.9, yumruk ~0.9
+  const ham = Math.max(0, Math.min(1, (1.65 - oran) / 0.6));
+  elDeger += (ham - elDeger) * 0.55;
+  $('kd').textContent = elDeger > 0.5 ? 'sıkıyorsun ✦' : 'yumruk yap';
+  if (elDeger > 0.5 && elOnce <= 0.5) { squishSesi(1); navigator.vibrate && navigator.vibrate(12); }
+  if (elDeger < 0.2 && elOnce >= 0.2 && elOnce !== 0) squishSesi(0.7);
+  elOnce = elDeger;
+  // el neredeyse oraya bas
+  const sx = (1 - el[9].x) * innerWidth, sy = el[9].y * innerHeight;
+  isaret({clientX: sx, clientY: sy}); const h = vur();
+  if (h) { vurIdx = h.vi; vurNok.copy(h.nokta); }
+}
 
 // ---------- arayüz ----------
 function ipucu() { const a = ADIMLAR[durum.adim]; $('ipucu').innerHTML = `<b>${a[1]}</b>${a[2]}`; }

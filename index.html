@@ -37,7 +37,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .rafkart img{width:100%;display:block;border-radius:12px}
 .rafkart button{position:absolute;top:10px;right:10px;border:0;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--plum);font:700 14px/1 inherit}
 .bos{text-align:center;color:var(--plum);padding:60px 20px;font:italic 600 22px/1.2 'Cormorant Garamond',Georgia,serif}
-.kam{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 132px);width:104px;height:138px;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(132,81,106,.3);border:3px solid #fff;display:none;background:#e7dcf3}.kam.ac{display:block}.kam video,.kam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.kam span{position:absolute;left:0;right:0;bottom:0;background:rgba(132,81,106,.8);color:#fff;font:600 10px/1 inherit;text-align:center;padding:5px 2px;z-index:2}
+.kam{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 170px);width:clamp(150px,36vw,300px);aspect-ratio:4/3;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(132,81,106,.4);border:4px solid #fff;display:none;background:#e7dcf3;z-index:3}
+.kam.ac{display:block}.kam video,.kam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.kam span{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(132,81,106,.88);color:#fff;font:700 13px/1 inherit;text-align:center;padding:8px 4px;border-radius:12px;z-index:2}
+.kam .bar{position:absolute;left:0;top:0;height:5px;background:#ff7fa6;z-index:2;width:0}
+.yil{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}.yil i{position:absolute;color:#fff;font-style:normal;opacity:.8;animation:yz 6s ease-in-out infinite;text-shadow:0 0 12px #f6b8cb}
+@keyframes yz{0%,100%{transform:translateY(0) scale(1);opacity:.35}50%{transform:translateY(-14px) scale(1.25);opacity:.95}}
+canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
+.alt .sb{padding:13px 17px;font-size:15px}.adim button{padding:10px 14px;font-size:13px}
+.sw{width:46px;height:46px}
+@media(max-width:600px){.baslik{font-size:21px}.baslik small{font-size:8px;letter-spacing:2px}.ik{padding:8px 10px;font-size:12px;white-space:nowrap}.moddugme{gap:4px}.ipucu{top:calc(env(safe-area-inset-top) + 78px)}}
+.ik{white-space:nowrap}
 .bildir{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:18px;padding:10px 18px;font:600 13px/1 inherit;opacity:0;transition:opacity .25s;pointer-events:none}
 .bildir.ac{opacity:1}
 .giris{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(170deg,#fdf1f5,#f1dde8 60%,#e7dcf3);text-align:center;padding:30px;z-index:5;transition:opacity .4s}
@@ -51,10 +61,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="c"></canvas>
 <div class="ust">
   <div class="baslik">squishy atölyesi<small>yap · süsle · sık</small></div>
-  <div class="moddugme"><button class="ik" id="bEl">elle sık</button><button class="ik" id="bKaydet">rafa koy</button><button class="ik" id="bRaf">raf</button></div>
+  <div class="moddugme"><button class="ik" id="bRnd">şaşırt</button><button class="ik" id="bEl">elle sık</button><button class="ik" id="bKaydet">rafa koy</button><button class="ik" id="bRaf">raf</button></div>
 </div>
 <div class="ipucu" id="ipucu"></div>
-<div class="kam" id="kam"><video id="kv" playsinline muted></video><canvas id="kc"></canvas><span id="kd">elini göster</span></div>
+<div class="kam" id="kam"><video id="kv" playsinline muted></video><canvas id="kc"></canvas><div class="bar" id="kb"></div><span id="kd">elini göster</span></div><div class="yil" id="yil"></div>
 <div class="alt">
   <div class="adim" id="adim"></div>
   <div class="secenek" id="secenek"></div>
@@ -87,7 +97,7 @@ function boyutla() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  const asp = w / h, z = Math.max(5.2, 3.3 / (2 * Math.tan(17 * Math.PI / 180) * asp));
+  const asp = w / h, z = Math.max(8.2, 3.6 / (2 * Math.tan(17 * Math.PI / 180) * asp));
   camera.position.set(0, z * 0.27, z);
   camera.lookAt(0, -0.35, 0);
   camera.updateProjectionMatrix();
@@ -98,7 +108,7 @@ addEventListener('resize', boyutla); boyutla();
 const RENKLER = [['şeftali', '#f9c9a8'], ['pembe', '#f6b8cb'], ['sarı', '#fbe39a'], ['nane', '#b9e3c9'], ['mavi', '#b8d8f2'], ['lila', '#cdbaf0'], ['krem', '#fbefe0'], ['çilek', '#ee7f93']];
 const SOSLAR = [['çikolata', '#5a3326'], ['çilek', '#e84a6f'], ['bal', '#f2b43d'], ['krema', '#fffaf0'], ['nane', '#6fcf97']];
 const SEKILLER = [['yuvarlak', 'bun'], ['çubuk', 'bar'], ['pankek', 'pan'], ['bulut', 'bulut']];
-const SUSLER = [['çilek', 'cilek'], ['kiraz', 'kiraz'], ['yıldız', 'yildiz'], ['kalp', 'kalp'], ['inci', 'inci'], ['serpme', 'serpme']];
+const SUSLER = [['krema', 'krema'], ['makaron', 'makaron'], ['çilek', 'cilek'], ['kiraz', 'kiraz'], ['yıldız', 'yildiz'], ['kalp', 'kalp'], ['inci', 'inci'], ['serpme', 'serpme']];
 const ADIMLAR = [
   ['şekil', 'şekil seç', 'istediğin formu seç, istersen sıkarak dene'],
   ['renk', 'rengini seç', 'mat ya da jöle gibi şeffaf olabilir'],
@@ -213,9 +223,11 @@ function susYap(tip) {
   const g = new THREE.Group();
   const mat = (c, r = 0.4) => new THREE.MeshStandardMaterial({color: c, roughness: r});
   if (tip === 'cilek') {
-    const b = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 20), mat('#e8344f', 0.35)); b.rotation.x = Math.PI; b.position.y = 0.16; g.add(b);
-    const u = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat('#e8344f', 0.35)); u.position.y = 0.3; u.scale.set(1, 0.7, 1); g.add(u);
-    const y = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.08, 7), mat('#58b368')); y.position.y = 0.36; g.add(y);
+    const sg = new THREE.SphereGeometry(0.17, 28, 22), sp = sg.attributes.position;
+    for (let i = 0; i < sp.count; i++) { const yy = sp.getY(i), k = yy < 0 ? 1 + yy / 0.17 * 0.5 : 1; sp.setXYZ(i, sp.getX(i) * k, yy * 1.1, sp.getZ(i) * k); }
+    sg.computeVertexNormals();
+    const b = new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({color: '#e8344f', roughness: 0.3, clearcoat: 0.8})); b.position.y = 0.2; g.add(b);
+    const y = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.05, 7), mat('#58b368')); y.position.y = 0.4; g.add(y);
     for (let i = 0; i < 8; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), mat('#fff3c4')); const a = i * 0.8; t.position.set(Math.cos(a) * 0.14, 0.12 + (i % 3) * 0.07, Math.sin(a) * 0.14); g.add(t); }
   } else if (tip === 'kiraz') {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 14), mat('#a31236', 0.2)); b.position.y = 0.15; g.add(b);
@@ -224,20 +236,30 @@ function susYap(tip) {
     const sh = new THREE.Shape();
     if (tip === 'yildiz') { for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.07 : 0.17, a = i * Math.PI / 5 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } }
     else { sh.moveTo(0, -0.14); sh.bezierCurveTo(-0.22, 0.02, -0.12, 0.18, 0, 0.08); sh.bezierCurveTo(0.12, 0.18, 0.22, 0.02, 0, -0.14); }
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: 0.06, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3}), mat(tip === 'yildiz' ? '#ffd45c' : '#ff7fa6', 0.25));
-    m.rotation.x = -Math.PI / 2; m.position.y = 0.05; g.add(m);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: 0.06, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3}), new THREE.MeshPhysicalMaterial({color: tip === 'yildiz' ? '#ffd45c' : '#ff7fa6', roughness: 0.18, clearcoat: 1}));
+    m.rotation.x = -Math.PI / 2; m.position.y = 0.0; g.add(m);
   } else if (tip === 'inci') {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), new THREE.MeshPhysicalMaterial({color: '#fffaf5', roughness: 0.15, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color('#ffd1e8')})); b.position.y = 0.09; g.add(b);
+  } else if (tip === 'krema') {
+    const kr = new THREE.MeshPhysicalMaterial({color: '#fffaf2', roughness: 0.35, clearcoat: 0.6, sheen: 1, sheenColor: new THREE.Color('#ffd9e6')});
+    [[0.17, 0.08], [0.14, 0.19], [0.1, 0.29], [0.06, 0.37]].forEach(([r, y], i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r * 0.8, r * 0.55, 14, 28), kr); t.rotation.x = Math.PI / 2; t.position.y = y; t.rotation.z = i; g.add(t); });
+    const tp = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.1, 12), kr); tp.position.y = 0.44; tp.rotation.z = 0.25; g.add(tp);
+  } else if (tip === 'makaron') {
+    const c = ['#f7a8c4', '#b8e3d0', '#ffd98e', '#cdbaf0'][Math.floor(Math.random() * 4)];
+    const m1 = new THREE.MeshStandardMaterial({color: c, roughness: 0.5});
+    [0.025, 0.115].forEach((y) => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 12), m1); d.scale.y = 0.3; d.position.y = y; g.add(d); const f = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 6, 24), new THREE.MeshStandardMaterial({color: '#fff', roughness: 0.9})); f.rotation.x = Math.PI / 2; f.position.y = y - 0.03 + (y > 0.1 ? 0.0 : 0); });
+    const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 24), new THREE.MeshStandardMaterial({color: '#fffaf0', roughness: 0.8})); cr.position.y = 0.07; g.add(cr);
+    g.rotation.z = 0;
   } else {
     const renk = ['#ff7fa6', '#ffd45c', '#7fd6b0', '#8ec5ff', '#c9a8ff', '#ffffff'];
-    for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.07, 3, 6), mat(renk[i % 6], 0.3)); const a = Math.random() * 6.28, r = Math.random() * 0.3; m.position.set(Math.cos(a) * r, 0.03, Math.sin(a) * r); m.rotation.set(Math.PI / 2, 0, Math.random() * 3); g.add(m); }
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.06, 3, 6), new THREE.MeshPhysicalMaterial({color: renk[i % 6], roughness: 0.25, clearcoat: 1})); const a = Math.random() * 6.28, r = Math.random() * 0.12; m.position.set(Math.cos(a) * r, 0.02, Math.sin(a) * r); m.rotation.set(Math.PI / 2 + (Math.random() - .5) * .5, 0, Math.random() * 3); g.add(m); }
   }
   return g;
 }
 
 // ---------- etkileşim ----------
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-let basili = false, hedef = 0, derinlik = 0, vurNok = new THREE.Vector3(), vurN = new THREE.Vector3(0, 1, 0), vurIdx = 0, donuyor = false, sonX = 0, sonY = 0, tut = 0, titre = 0;
+let serpSay = 0, basili = false, hedef = 0, derinlik = 0, vurNok = new THREE.Vector3(), vurN = new THREE.Vector3(0, 1, 0), vurIdx = 0, donuyor = false, sonX = 0, sonY = 0, tut = 0, titre = 0;
 function isaret(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); }
 function vur() {
   mesh.updateMatrixWorld(true); geo.computeBoundingSphere();
@@ -261,18 +283,19 @@ function boyaFirca(vi, yaricap, renk) {
   boya();
 }
 function susKoy(vi) {
+  if (sus.length > 140) { const o = sus.shift(); dondur.remove(o.m); }
   const m = susYap(durum.sus); m.userData = {};
   const mm = new THREE.Group(); mm.add(m);
   const yz = Math.random() * 6.28;
   const kayit = {m: mm, vi, yz, tip: durum.sus};
   dondur.add(mm); sus.push(kayit); konumla(kayit);
-  mm.scale.setScalar(0.01); kayit.pop = 0;
+  mm.scale.setScalar(0.01); kayit.pop = 0; kayit.b = durum.sus === 'serpme' ? 1 : 0.82;
 }
 const yukarı = new THREE.Vector3(0, 1, 0), qq = new THREE.Quaternion(), nn = new THREE.Vector3(), roll = new THREE.Quaternion();
 function konumla(s) {
   const i = s.vi;
   nn.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]).normalize();
-  s.m.position.set(geo.attributes.position.getX(i), geo.attributes.position.getY(i), geo.attributes.position.getZ(i)).addScaledVector(nn, -0.02);
+  s.m.position.set(geo.attributes.position.getX(i), geo.attributes.position.getY(i), geo.attributes.position.getZ(i)).addScaledVector(nn, -0.06);
   qq.setFromUnitVectors(yukarı, nn); roll.setFromAxisAngle(yukarı, s.yz); s.m.quaternion.copy(qq).multiply(roll);
 }
 
@@ -308,6 +331,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (!basili) return;
   isaret(e); const h = vur();
   if (basili === 'boya' && h) { boyaFirca(h.vi, 0.34, durum.sos); }
+  if (basili === 'sus' && h && durum.sus === 'serpme' && (++serpSay % 3 === 0)) { susKoy(h.vi); }
   if (basili === 'sik' && h) { vurNok.copy(h.nokta); vurIdx = h.vi; }
 });
 const birak = () => { if (basili === 'sik') { hedef = 0; squishSesi(0.7); } if (basili === 'sus') hedef = 0; basili = false; donuyor = false; };
@@ -352,8 +376,8 @@ function kare(t) {
     p.needsUpdate = true; geo.computeVertexNormals(); mesh.userData.duz = true;
   }
   if (derinlik > 0.001 || sallan > 0.001) mesh.userData.duz = false;
-  const yas = 1 - derinlik * 0.07; dondur.scale.set(1 + derinlik * 0.05, yas, 1 + derinlik * 0.05);
-  for (const s of sus) { konumla(s); if (s.pop < 1) { s.pop = Math.min(1, s.pop + 0.12); const e = 1 + 0.3 * Math.sin(s.pop * Math.PI); s.m.scale.setScalar(Math.max(0.01, s.pop * e)); } }
+  const nefes = Math.sin(zaman * 1.8) * 0.012 * (1 - Math.min(1, derinlik * 3)); const yas = 1 - derinlik * 0.07 + nefes; dondur.scale.set(1 + derinlik * 0.05, yas, 1 + derinlik * 0.05);
+  for (const s of sus) { konumla(s); if (s.pop < 1) { s.pop = Math.min(1, s.pop + 0.12); const e = 1 + 0.3 * Math.sin(s.pop * Math.PI); s.m.scale.setScalar(Math.max(0.01, s.pop * e * s.b)); } }
   if (icGrup) icGrup.children.forEach((m) => { const f = m.userData.f; m.position.set(m.userData.p0.x + Math.sin(zaman * 1.3 + f) * 0.012, m.userData.p0.y + Math.cos(zaman * 1.1 + f) * 0.012, m.userData.p0.z); });
   if (!basili && !donuyor) dondur.rotation.y += 0.0035;
   golge.scale.set(1 + derinlik * 0.08, 1, 1 + derinlik * 0.08);
@@ -385,6 +409,15 @@ function elKapat() {
   if (elAkis) elAkis.getTracks().forEach((t) => t.stop()); elAkis = null; elDeger = null;
   kv.srcObject = null; $('kam').classList.remove('ac'); $('bEl').classList.remove('ac'); $('bEl').textContent = 'elle sık';
 }
+$('bRnd').onclick = () => {
+  sesAc(); const r = (a) => a[Math.floor(Math.random() * a.length)];
+  yeniSquishy(r(SEKILLER)[1]); durum.renk = r(RENKLER)[1]; durum.jole = Math.random() < 0.5; durum.ic = durum.jole ? r(['boncuk', 'pirilti']) : 'yok';
+  boya(); icYap(); durum.sos = r(SOSLAR)[1];
+  for (let k = 0; k < 3; k++) { const v = Math.floor(Math.random() * (rest.length / 3)); boyaFirca(v, 0.4, r(SOSLAR)[1]); }
+  for (let k = 0; k < 7; k++) { durum.sus = r(SUSLER)[1]; const v = Math.floor(Math.random() * (rest.length / 3)); if (N[v * 3 + 1] > 0.25) susKoy(v); }
+  durum.sus = 'cilek'; squishSesi(1.3); secenekler();
+};
+(() => { const y = $('yil'); for (let i = 0; i < 16; i++) { const e = document.createElement('i'); e.textContent = i % 3 ? '✦' : '♡'; e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;font-size:${10 + Math.random() * 18}px;animation-delay:${-Math.random() * 6}s`; y.appendChild(e); } })();
 $('bEl').onclick = () => (elAkis ? elKapat() : elAc());
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function elGuncelle() {
@@ -392,13 +425,13 @@ function elGuncelle() {
   elSon = kv.currentTime;
   const r = elAlgila.detectForVideo(kv, performance.now()), el = r.landmarks[0];
   kc.width = kv.videoWidth; kc.height = kv.videoHeight; const x = kc.getContext('2d'); x.clearRect(0, 0, kc.width, kc.height);
-  if (!el) { elDeger = 0; $('kd').textContent = 'elini göster'; return; }
+  if (!el) { elDeger = 0; $('kb').style.width = '0'; $('kd').textContent = 'elini göster'; return; }
   x.fillStyle = '#ff7fa6'; for (const q of el) { x.beginPath(); x.arc(q.x * kc.width, q.y * kc.height, 4, 0, 6.3); x.fill(); }
   const palm = dist(el[0], el[9]) || 0.1;
   const oran = [8, 12, 16, 20].reduce((t, i) => t + dist(el[0], el[i]), 0) / 4 / palm; // açık ~1.9, yumruk ~0.9
   const ham = Math.max(0, Math.min(1, (1.65 - oran) / 0.6));
   elDeger += (ham - elDeger) * 0.55;
-  $('kd').textContent = elDeger > 0.5 ? 'sıkıyorsun ✦' : 'yumruk yap';
+  $('kb').style.width = (elDeger * 100) + '%'; $('kd').textContent = elDeger > 0.5 ? 'sıkıyorsun ✦' : 'yumruk yap';
   if (elDeger > 0.5 && elOnce <= 0.5) { squishSesi(1); navigator.vibrate && navigator.vibrate(12); }
   if (elDeger < 0.2 && elOnce >= 0.2 && elOnce !== 0) squishSesi(0.7);
   elOnce = elDeger;

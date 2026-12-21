@@ -70,6 +70,9 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
 .urun span::before{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg)}
 .tezgah{position:absolute;left:0;right:0;bottom:0;padding:26px 14px calc(env(safe-area-inset-bottom) + 16px);text-align:center;background:linear-gradient(transparent,#f4d6e4 35%)}
 .tezgah .sb{background:var(--rose);color:#fff;font-size:16px;padding:15px 26px;box-shadow:0 8px 20px rgba(192,82,122,.45)}
+.bolum{text-align:center;font:italic 700 22px/1 'Cormorant Garamond',Georgia,serif;color:var(--plum);margin:14px 0 8px}
+.urun .x{position:absolute;top:2px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--plum);font:700 14px/24px inherit;font-style:normal;text-align:center;z-index:2}
+.urun.yeni img{animation:dus .7s cubic-bezier(.3,1.5,.5,1)}@keyframes dus{0%{transform:translateY(-120px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .bildir{z-index:9;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:18px;padding:10px 18px;font:600 13px/1 inherit;opacity:0;transition:opacity .25s;pointer-events:none}
 .bildir.ac{opacity:1}
 .giris{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(170deg,#fdf1f5,#f1dde8 60%,#e7dcf3);text-align:center;padding:30px;z-index:5;transition:opacity .4s}
@@ -83,7 +86,7 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
 <canvas id="c"></canvas>
 <div class="ust">
   <div class="baslik">squishy atölyesi<small id="bVit" style="cursor:pointer;padding:6px 10px 6px 0">◂ vitrine dön</small></div>
-  <div class="moddugme"><button class="ik" id="bRnd">şaşırt</button><button class="ik" id="bEl">elle sık</button><button class="ik" id="bKaydet">rafa koy</button><button class="ik" id="bRaf">raf</button></div>
+  <div class="moddugme"><button class="ik" id="bRnd">şaşırt</button><button class="ik" id="bEl">elle sık</button><button class="ik" id="bKaydet">vitrine koy</button></div>
 </div>
 <div class="ipucu" id="ipucu"></div>
 <div class="kam" id="kam"><video id="kv" playsinline muted></video><canvas id="kc"></canvas><div class="bar" id="kb"></div><span id="kd">elini göster</span></div><div class="yil" id="yil"></div>
@@ -91,7 +94,6 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
   <div class="adim" id="adim"></div>
   <div class="secenek" id="secenek"></div>
 </div>
-<div class="raf" id="raf"><h2>squishy rafın</h2><p>yaptıkların burada durur, bu cihazda saklanır</p><div class="izgara" id="izgara"></div><div style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center"><button class="sb ac" id="rafKapat">← yapmaya dön</button></div></div>
 <div class="vit" id="vit">
   <div class="tente"></div>
   <div class="tabela"><b>squishy atölyesi</b><small>vitrin · birini seç, sık</small></div>
@@ -99,11 +101,7 @@ canvas#c{z-index:1}.ust,.alt,.ipucu{z-index:2}
   <div class="tezgah"><button class="sb" id="kendin">kendi squishy’ni yap ✦</button></div>
 </div>
 <div class="bildir" id="bildir"></div>
-<div class="giris" id="giris">
-  <h1>squishy<br>atölyesi</h1>
-  <p>şeklini seç, rengini boya, sos damlat, süsle. sonra sık ve yavaşça kabarmasını izle.</p>
-  <button class="sb" id="basla">başla ✦</button>
-</div>
+
 
 <script type="module">
 import * as THREE from 'three';
@@ -183,6 +181,7 @@ function geoYap(sekil) {
 // ---------- squishy ----------
 const kok = new THREE.Group(); scene.add(kok);
 const dondur = new THREE.Group(); kok.add(dondur);
+let icTohum = 0, kaySos = [], tekrar = false;
 let sosMesh, aSos, aRenk, aSosAttr, aRenkAttr, damlalar = [], sosSay = 0;
 let mesh, geo, rest, restN, N, renkAttr, maske, boyaRenk, sus = [], icGrup, ymin = -0.5;
 const materyal = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.6, sheenColor: new THREE.Color('#ffe9f0'), transparent: false});
@@ -195,7 +194,8 @@ sosMat.onBeforeCompile = (sh) => {
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSos;varying vec3 vSosRenk;')
     .replace('#include <color_fragment>', '#include <color_fragment>\nif(vSos<0.45)discard;diffuseColor.rgb=vSosRenk*mix(0.8,1.0,smoothstep(0.45,0.75,vSos));');
 };
-function yeniSquishy(sekil) {
+function yeniSquishy(sekil, icT) {
+  icTohum = icT !== undefined ? icT : Math.floor(Math.random() * 4e9); kaySos = [];
   sus.forEach((s) => s.m.parent && s.m.parent.remove(s.m)); sus = [];
   if (mesh) { dondur.remove(mesh); mesh.geometry.dispose(); }
   if (sosMesh) { dondur.remove(sosMesh); sosMesh = null; } damlalar = [];
@@ -236,15 +236,15 @@ function boya() {
 function icYap() {
   if (icGrup) { dondur.remove(icGrup); icGrup = null; }
   if (!durum.jole || durum.ic === 'yok') return;
-  icGrup = new THREE.Group();
+  icGrup = new THREE.Group(); const rr = tohum(icTohum);
   const adet = durum.ic === 'boncuk' ? 70 : 220, renk = ['#ff8fb8', '#ffe066', '#7fc8ff', '#ffffff', '#b99bff', '#6fe0b0'];
   const gg = new THREE.SphereGeometry(1, 14, 10);
   const bb = geo.boundingBox;
   for (let i = 0; i < adet; i++) {
-    const vi = Math.floor(Math.random() * (rest.length / 3)), k = 0.2 + Math.random() * 0.7;
-    const s = durum.ic === 'boncuk' ? 0.07 + Math.random() * 0.06 : 0.026 + Math.random() * 0.026;
+    const vi = Math.floor(rr() * (rest.length / 3)), k = 0.2 + rr() * 0.7;
+    const s = durum.ic === 'boncuk' ? 0.07 + rr() * 0.06 : 0.026 + rr() * 0.026;
     const m = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({color: durum.ic === 'boncuk' ? renk[i % 6] : (i % 3 ? '#ffe9a0' : '#ffb3dc'), roughness: 0.25, metalness: durum.ic === 'boncuk' ? 0 : 0.6, emissive: durum.ic === 'boncuk' ? '#331' : '#aa8830', emissiveIntensity: 0.35}));
-    m.userData.vi = vi; m.userData.k = k * 0.85; m.scale.setScalar(s); m.userData.f = Math.random() * 6;
+    m.userData.vi = vi; m.userData.k = k * 0.85; m.scale.setScalar(s); m.userData.f = rr() * 6;
     icGrup.add(m);
   }
   dondur.add(icGrup);
@@ -314,6 +314,7 @@ function vur() {
 }
 function sosYaz(i, w) { if (w > aSos[i]) { aSos[i] = w; aRenk[i * 3] = tmpC.r; aRenk[i * 3 + 1] = tmpC.g; aRenk[i * 3 + 2] = tmpC.b; } }
 function havuz(vi, R, renk) { // üstte biriken parlak sos
+  if (!tekrar) kaySos.push(['h', vi, R, renk]);
   tmpC.set(renk);
   const cx = rest[vi * 3], cy = rest[vi * 3 + 1], cz = rest[vi * 3 + 2], nx = restN[vi * 3], ny = restN[vi * 3 + 1], nz = restN[vi * 3 + 2], n = aSos.length;
   for (let i = 0; i < n; i++) {
@@ -337,6 +338,7 @@ function damla(vi, renk, maxLen, anlik) { // yüzeyden aşağı süzülen sos
   tmpC.set(renk);
   const ox = rest[vi * 3], oy = rest[vi * 3 + 1], oz = rest[vi * 3 + 2], r0 = Math.hypot(ox, oz), f0 = Math.atan2(oz, ox), n = aSos.length, c = [];
   maxLen = Math.min(maxLen, (oy - ymin) * 0.85);
+  if (!tekrar) kaySos.push(['d', vi, renk, maxLen]);
   for (let i = 0; i < n; i++) {
     const x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2], rx = Math.hypot(x, z), dy = oy - y;
     if (rx < 0.04 || rx < r0 - 0.06 || dy < -0.04 || dy > maxLen + 0.2) continue;
@@ -351,17 +353,18 @@ function damla(vi, renk, maxLen, anlik) { // yüzeyden aşağı süzülen sos
 function sosGuncelle(dt) {
   for (const d of damlalar) if (d.len < d.max) { d.len = Math.min(d.max, d.len + dt * d.hiz * (1.1 - 0.7 * d.len / d.max)); tmpC.setRGB(d.r, d.g, d.b); damlaCiz(d); }
 }
-function sosSil() { aSos.fill(0); damlalar.length = 0; aSosAttr.needsUpdate = true; }
+function sosSil() { kaySos = []; aSos.fill(0); damlalar.length = 0; aSosAttr.needsUpdate = true; }
 function boyaFirca(vi, yaricap, renk) {
   havuz(vi, Math.max(0.14, yaricap * 0.45), renk);
   if (++sosSay % 6 === 0) damla(vi, renk, 0.3 + Math.random() * 0.5, false);
 }
-function susKoy(vi) {
+function susKoy(vi, o) {
   if (sus.length > 140) { const o = sus.shift(); dondur.remove(o.m); }
-  const m = susYap(durum.sus); m.userData = {};
+  const sd = o ? o.sd : Math.floor(Math.random() * 4e9), eskiR = Math.random; Math.random = tohum(sd);
+  const m = susYap(durum.sus); Math.random = eskiR; m.userData = {};
   const mm = new THREE.Group(); mm.add(m);
-  const yz = Math.random() * 6.28;
-  const kayit = {m: mm, vi, yz, tip: durum.sus};
+  const yz = o ? o.yz : Math.random() * 6.28;
+  const kayit = {m: mm, vi, yz, tip: durum.sus, sd};
   dondur.add(mm); sus.push(kayit); konumla(kayit);
   mm.scale.setScalar(0.01); kayit.pop = 0; kayit.b = durum.sus === 'serpme' ? 1 : 0.82;
 }
@@ -624,22 +627,6 @@ function fotograf() {
 }
 function indir() { const c = fotograf(); c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'squishy.png'; a.click(); bildir('indirildi'); }); }
 
-// raf
-const RAF = 'squishy-raf';
-const rafOku = () => { try { return JSON.parse(localStorage.getItem(RAF) || '[]'); } catch (e) { return []; } };
-function rafCiz() {
-  const l = rafOku();
-  $('izgara').innerHTML = l.length ? l.map((s, i) => `<div class="rafkart"><img src="${s}" alt="squishy ${i + 1}"><button data-i="${i}">×</button></div>`).join('') : '';
-  if (!l.length) $('izgara').innerHTML = '<div class="bos" style="grid-column:1/-1">rafın boş,<br>ilk squishy’ni yap</div>';
-  $('izgara').querySelectorAll('button').forEach((b) => b.onclick = () => { const q = rafOku(); q.splice(+b.dataset.i, 1); localStorage.setItem(RAF, JSON.stringify(q)); rafCiz(); });
-}
-$('bKaydet').onclick = () => {
-  const c = fotograf(), s = document.createElement('canvas'); s.width = 450; s.height = 600; s.getContext('2d').drawImage(c, 0, 0, 450, 600);
-  const l = rafOku(); l.unshift(s.toDataURL('image/jpeg', 0.82)); while (l.length > 8) l.pop();
-  try { localStorage.setItem(RAF, JSON.stringify(l)); bildir('rafa koyuldu'); } catch (e) { bildir('raf dolu'); }
-};
-$('bRaf').onclick = () => { rafCiz(); $('raf').classList.add('ac'); };
-$('rafKapat').onclick = () => $('raf').classList.remove('ac');
 // ---------- vitrin ----------
 const HAZIR = [
   {ad: 'bal bulutu', sekil: 'bulut', renk: '#fbefe0', sos: [['#f2b43d', 4]], sus: [['krema', 2], ['cilek', 2], ['inci', 5], ['serpme', 3]], t: 11},
@@ -664,26 +651,54 @@ function uygula(c) {
   for (const [tip, adet] of c.sus) { durum.sus = tip; for (let i = 0; i < adet; i++) { susKoy(ust()); const o = sus[sus.length - 1]; o.pop = 1; o.m.scale.setScalar(o.b); } }
   durum.sus = 'cilek'; Math.random = eski; dondur.rotation.y = 0;
 }
-async function foto(c) {
-  uygula(c);
+function anlik() {
+  const r0 = dondur.rotation.y, sc = dondur.scale.clone(), py = dondur.position.y;
   renderer.setSize(360, 360, false); camera.aspect = 1; camera.position.set(0, 2.2, 6.9); camera.lookAt(0, -0.35, 0); camera.updateProjectionMatrix();
   dondur.scale.set(1, 1, 1); dondur.position.y = 0; dondur.rotation.y = 0.5; boncukKonum(); sus.forEach(konumla);
-  renderer.render(scene, camera);
-  const u = canvas.toDataURL('image/png'); boyutla(); return u;
+  renderer.render(scene, camera); const u = canvas.toDataURL('image/png');
+  dondur.rotation.y = r0; dondur.scale.copy(sc); dondur.position.y = py; boyutla(); return u;
 }
-let vitHazir = false;
+async function foto(c) { uygula(c); return anlik(); }
+const VIT = 'squishy-vitrin2';
+const vitOku = () => { try { return JSON.parse(localStorage.getItem(VIT) || '[]'); } catch (e) { return []; } };
+let vitHazir = false, presetImg = [];
+function vitrinCiz(yeniId) {
+  const ul = vitOku();
+  const satirlar = (liste) => { let h = ''; for (let r = 0; r < liste.length; r += 3) h += `<div class="satir"><div class="urunler">${liste.slice(r, r + 3).map((o) => `<button class="urun${o.id && o.id === yeniId ? ' yeni' : ''}" data-k="${o.k}"><img src="${o.img}" alt="${o.ad}"><span>${o.ad}</span>${o.x !== undefined ? `<em class="x" data-x="${o.x}">×</em>` : ''}</button>`).join('')}</div><div class="tahta"></div></div>`; return h; };
+  const hz = HAZIR.map((c, i) => ({img: presetImg[i], ad: c.ad, k: 'p' + i}));
+  const un = ul.map((u, i) => ({img: u.img, ad: 'benimki ' + (i + 1), k: 'u' + i, id: u.id, x: i}));
+  $('cam').innerHTML = satirlar(hz) + (un.length ? '<div class="bolum">senin squishy’lerin ♡</div>' + satirlar(un) : '');
+  $('cam').querySelectorAll('.urun').forEach((b) => b.onclick = () => (b.dataset.k[0] === 'p' ? sec_hazir(+b.dataset.k.slice(1)) : sec_kayit(+b.dataset.k.slice(1))));
+  $('cam').querySelectorAll('.x').forEach((x) => x.onclick = (e) => { e.stopPropagation(); const q = vitOku(); q.splice(+x.dataset.x, 1); localStorage.setItem(VIT, JSON.stringify(q)); vitrinCiz(); });
+}
 async function vitrinHazirla() {
   if (vitHazir) return;
-  const resimler = []; for (const c of HAZIR) { resimler.push(await foto(c)); await new Promise((r) => setTimeout(r, 10)); }
-  $('cam').innerHTML = [0, 1, 2].map((r) => `<div class="satir"><div class="urunler">${HAZIR.slice(r * 3, r * 3 + 3).map((c, i) => `<button class="urun" data-i="${r * 3 + i}"><img src="${resimler[r * 3 + i]}" alt="${c.ad}"><span>${c.ad}</span></button>`).join('')}</div><div class="tahta"></div></div>`).join('');
-  $('cam').querySelectorAll('.urun').forEach((b) => b.onclick = () => sec_hazir(+b.dataset.i));
-  vitHazir = true;
+  for (const c of HAZIR) { presetImg.push(await foto(c)); await new Promise((r) => setTimeout(r, 10)); }
+  vitHazir = true; vitrinCiz();
 }
-function vitrinAc() { elKapat(); yeniSquishy('bun'); $('vit').classList.add('ac'); $('vkap').scrollTop = 0; }
+function yukleKayit(c) {
+  durum.renk = c.renk; durum.jole = c.jole; durum.ic = c.ic; yeniSquishy(c.sekil, c.icT); tekrar = true;
+  for (const e of c.sos) { if (e[0] === 'h') havuz(e[1], e[2], e[3]); else damla(e[1], e[2], e[3], true); }
+  for (const d of c.sus) { durum.sus = d.tip; susKoy(d.vi, d); const o = sus[sus.length - 1]; o.b = d.b; o.pop = 1; o.m.scale.setScalar(o.b); }
+  tekrar = false; durum.sus = 'cilek'; dondur.rotation.y = 0;
+}
+function sec_kayit(i) { const u = vitOku()[i]; if (!u) return; sesAc(); squishSesi(1.3); yukleKayit(u.c); durum.adim = 5; ui(); $('vit').classList.remove('ac'); bildir('squishy’n seni bekliyordu'); }
+function vitrinAc(sona) { elKapat(); $('vit').classList.add('ac'); $('vkap').scrollTop = sona ? $('vkap').scrollHeight : 0; }
 function sec_hazir(i) { sesAc(); squishSesi(1.3); uygula(HAZIR[i]); dondur.rotation.y = 0; durum.adim = 5; ui(); $('vit').classList.remove('ac'); bildir(HAZIR[i].ad + ' · sıkabilirsin'); }
-$('bVit').onclick = vitrinAc;
+$('bVit').onclick = () => vitrinAc();
 $('kendin').onclick = () => { sesAc(); durum.renk = '#f6b8cb'; durum.jole = false; durum.ic = 'yok'; yeniSquishy('bun'); durum.adim = 0; ui(); $('vit').classList.remove('ac'); };
-$('basla').onclick = async () => { sesAc(); const b = $('basla'); b.disabled = true; b.textContent = 'vitrin hazırlanıyor...'; try { await vitrinHazirla(); } catch (e) { console.error(e); } vitrinAc(); const g = $('giris'); g.style.opacity = 0; setTimeout(() => g.remove(), 420); };
+$('bKaydet').onclick = () => {
+  const c = {sekil: mesh.userData.sekil, renk: durum.renk, jole: durum.jole, ic: durum.ic, icT: icTohum, sos: kaySos.slice(), sus: sus.map((x) => ({vi: x.vi, yz: x.yz, tip: x.tip, sd: x.sd, b: x.b}))};
+  const l = vitOku(), id = Date.now(); l.push({id, c, img: anlik()}); while (l.length > 9) l.shift();
+  for (let k = 0; k < 4; k++) { try { localStorage.setItem(VIT, JSON.stringify(l)); break; } catch (e) { l.shift(); } }
+  vitrinCiz(id); vitrinAc(true); bildir('vitrine koyuldu ✦');
+};
+(async () => {
+  canvas.style.visibility = 'hidden'; const y = $('bildir'); y.textContent = 'atölye hazırlanıyor...'; y.classList.add('ac');
+  try { await vitrinHazirla(); } catch (e) { console.error(e); }
+  Object.assign(durum, {adim: 0, renk: '#f6b8cb', jole: false, ic: 'yok', sos: '#e84a6f', sus: 'cilek'}); yeniSquishy('bun'); ui();
+  canvas.style.visibility = ''; y.classList.remove('ac');
+})();
 window.__squishy = {durum, sec, get sus() { return sus.length; }};
 </script>
 </body>

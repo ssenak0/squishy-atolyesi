@@ -694,10 +694,10 @@ $('bKaydet').onclick = () => {
   vitrinCiz(id); vitrinAc(true); bildir('vitrine koyuldu ✦');
 };
 (async () => {
-  canvas.style.visibility = 'hidden'; const y = $('bildir'); y.textContent = 'atölye hazırlanıyor...'; y.classList.add('ac');
+  canvas.style.visibility = 'hidden'; const y = $('bildir'); $('vit').classList.add('ac'); $('cam').innerHTML = '<div class="bos" style="padding:80px 10px">vitrin hazırlanıyor ♡</div>';
   try { await vitrinHazirla(); } catch (e) { console.error(e); }
   Object.assign(durum, {adim: 0, renk: '#f6b8cb', jole: false, ic: 'yok', sos: '#e84a6f', sus: 'cilek'}); yeniSquishy('bun'); ui();
-  canvas.style.visibility = ''; y.classList.remove('ac');
+  canvas.style.visibility = ''; vitrinCiz();
 })();
 window.__squishy = {durum, sec, get sus() { return sus.length; }};
 </script>
